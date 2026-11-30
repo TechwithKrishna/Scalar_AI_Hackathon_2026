@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CivicSathi AI — Civic issues, accountable action</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="#"><span class="brand-mark">C</span><span>CivicSathi<span class="brand-ai">AI</span></span></a>
+    <div class="side-label">WORKSPACE</div>
+    <button class="nav-item active" data-view="overview"><span>▦</span> Overview</button>
+    <button class="nav-item" data-view="report"><span>＋</span> Report an issue</button>
+    <button class="nav-item" data-view="complaints"><span>▤</span> My complaints</button>
+    <button class="nav-item" data-view="map"><span>⌖</span> Issue map</button>
+    <div class="side-label side-label-spaced">MANAGEMENT</div>
+    <button class="nav-item" data-view="admin"><span>◫</span> Admin dashboard</button>
+    <div class="sidebar-bottom">
+      <div class="help-card"><div class="help-icon">✦</div><strong>Building better streets</strong><p>Every report helps make your neighbourhood safer.</p></div>
+      <div class="profile"><div class="avatar">KM</div><div><strong>Demo Citizen</strong><small>Citizen account</small></div><span class="profile-dot"></span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="mobile-brand"><span class="brand-mark">C</span> CivicSathi AI</div>
+      <div class="breadcrumbs">Workspace <span>/</span> <b id="crumb">Overview</b></div>
+      <div class="top-actions"><span class="system-status"><i></i> System operational</span><button class="icon-button" title="Notifications">♧</button><div class="top-avatar">KM</div></div>
+    </header>
+
+    <section class="view active" id="view-overview">
+      <div class="welcome-row"><div><div class="eyebrow">CITIZEN WORKSPACE</div><h1>Good afternoon, Krishna <span>✦</span></h1><p class="muted">Here's what's happening in your community today.</p></div><button class="primary-btn" data-go="report">＋ Report an issue</button></div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-top"><span>Total reports</span><span class="stat-icon purple">▤</span></div><strong id="stat-total">0</strong><small>All submitted complaints</small></div>
+        <div class="stat-card"><div class="stat-top"><span>Awaiting action</span><span class="stat-icon amber">◷</span></div><strong id="stat-pending">0</strong><small>Not yet resolved</small></div>
+        <div class="stat-card"><div class="stat-top"><span>Resolved</span><span class="stat-icon green">✓</span></div><strong id="stat-resolved">0</strong><small>Marked as resolved</small></div>
+        <div class="stat-card"><div class="stat-top"><span>High priority</span><span class="stat-icon red">!</span></div><strong id="stat-high">0</strong><small>Needs timely attention</small></div>
+      </div>
+      <div class="content-grid">
+        <div class="panel recent-panel"><div class="panel-heading"><div><h2>Recent complaints</h2><p>Latest reports from the community</p></div><button class="text-btn" data-go="complaints">View all →</button></div><div id="recent-list" class="complaint-list"><div class="empty-state">No reports yet. Submit your first civic issue.</div></div></div>
+        <div class="panel impact-panel"><div class="panel-heading"><div><h2>Community impact</h2><p>A snapshot of local reports</p></div><span class="live-tag">LIVE</span></div><div class="impact-number" id="impact-rate">0%</div><div class="muted small">Resolution rate</div><div class="progress-track"><div id="impact-progress"></div></div><div class="impact-foot"><span>Resolved reports</span><b id="impact-count">0</b></div><div class="impact-note"><span>✦</span> Transparent reporting is the first step toward change.</div></div>
+      </div>
+      <div class="panel map-preview"><div class="panel-heading"><div><h2>Reported issue locations</h2><p>Explore civic issues around the community</p></div><button class="text-btn" data-go="map">Open map →</button></div><div id="mini-map" class="map-box"></div></div>
+    </section>
+
+    <section class="view" id="view-report">
+      <div class="page-heading"><div class="eyebrow">CITIZEN SERVICES</div><h1>Report a civic issue</h1><p class="muted">Tell us what's wrong. CivicSathi AI will help structure your report.</p></div>
+      <div class="form-layout">
+        <form id="report-form" class="panel report-form">
+          <div class="section-title"><span class="step">01</span><div><h2>Issue details</h2><p>Describe the problem in your neighbourhood.</p></div></div>
+          <label class="field-label">Issue category <span>*</span></label>
+          <select id="issue-type" required><option value="">Select issue type</option><option>Pothole</option><option>Garbage</option><option>Water Leakage</option><option>Streetlight</option><option>Drainage</option><option>Other</option></select>
+          <label class="field-label">Short title <span>*</span></label><input id="title" required maxlength="180" placeholder="e.g. Large pothole near community park">
+          <label class="field-label">Describe the issue <span>*</span></label><textarea id="description" required rows="4" placeholder="Explain what happened, how long it has been there, and why it needs attention..."></textarea>
+          <div class="two-fields"><div><label class="field-label">Language</label><select id="language"><option value="en">English</option><option value="hi">Hindi</option></select></div><div><label class="field-label">Initial severity</label><select id="severity"><option>Medium</option><option>High</option><option>Low</option></select></div></div>
+          <div class="section-title section-gap"><span class="step">02</span><div><h2>Add photo evidence</h2><p>A clear image helps reviewers understand the issue.</p></div></div>
+          <label class="upload-zone" for="photo"><span class="upload-symbol">↑</span><strong>Click to upload or drag an image here</strong><small>JPG, PNG or WEBP · Max 8 MB</small><input id="photo" type="file" accept="image/png,image/jpeg,image/webp"></label>
+          <div id="photo-preview" class="photo-preview hidden"></div>
+          <button type="button" id="analyze-btn" class="secondary-btn">✦ Analyze with CivicSathi AI</button>
+          <div id="ai-result" class="ai-result hidden"></div>
+          <div class="section-title section-gap"><span class="step">03</span><div><h2>Issue location</h2><p>Pinpoint where the problem is located.</p></div></div>
+          <div class="location-row"><input id="latitude" type="number" step="any" placeholder="Latitude"><input id="longitude" type="number" step="any" placeholder="Longitude"><button type="button" class="secondary-btn locate-btn" id="locate-btn">◎ Locate me</button></div>
+          <div class="form-actions"><button type="button" class="ghost-btn" data-go="overview">Cancel</button><button class="primary-btn" type="submit">Submit complaint →</button></div>
+          <div id="form-message" class="form-message"></div>
+        </form>
+        <aside class="side-info"><div class="info-card"><div class="info-icon">✦</div><h3>AI-assisted reporting</h3><p>Our assistant can suggest an issue category, draft a clear complaint and recommend the responsible department.</p><div class="info-divider"></div><div class="info-mini"><span>01</span> Upload a photo</div><div class="info-mini"><span>02</span> Review AI suggestions</div><div class="info-mini"><span>03</span> Submit and track</div></div><div class="privacy-note">♧ <span><b>Your information matters.</b><br>Only share details needed to report the public issue. Avoid including faces or personal information in photos.</span></div></aside>
+      </div>
+    </section>
+
+    <section class="view" id="view-complaints">
+      <div class="page-heading heading-row"><div><div class="eyebrow">YOUR ACTIVITY</div><h1>My complaints</h1><p class="muted">Track the status of every issue you've reported.</p></div><button class="primary-btn" data-go="report">＋ New report</button></div>
+      <div class="panel table-panel"><div class="table-toolbar"><h2>All complaints <span id="complaint-count" class="count-pill">0</span></h2><select id="status-filter"><option value="">All statuses</option><option>Submitted</option><option>Under review</option><option>Assigned</option><option>In progress</option><option>Resolved</option><option>Rejected</option></select></div><div class="table-wrap"><table><thead><tr><th>COMPLAINT</th><th>CATEGORY</th><th>DATE</th><th>SEVERITY</th><th>STATUS</th><th></th></tr></thead><tbody id="complaints-table"><tr><td colspan="6" class="empty-cell">No complaints submitted yet.</td></tr></tbody></table></div></div>
+    </section>
+
+    <section class="view" id="view-map">
+      <div class="page-heading"><div class="eyebrow">GEOSPATIAL INTELLIGENCE</div><h1>Community issue map</h1><p class="muted">Explore reported issues by their submitted coordinates.</p></div>
+      <div class="panel map-panel"><div class="map-legend"><span><i class="dot red-dot"></i> High priority</span><span><i class="dot amber-dot"></i> Medium priority</span><span><i class="dot green-dot"></i> Resolved</span></div><div id="full-map" class="map-box large-map"></div></div>
+    </section>
+
+    <section class="view" id="view-admin">
+      <div class="page-heading heading-row"><div><div class="eyebrow">OPERATIONS CENTER</div><h1>Admin dashboard</h1><p class="muted">Review incoming issues and update their progress.</p></div><span class="admin-pill">DEMO ADMIN MODE</span></div>
+      <div class="stats-grid admin-stats"><div class="stat-card"><div class="stat-top"><span>Total reports</span><span class="stat-icon purple">▤</span></div><strong id="admin-total">0</strong><small>Across all categories</small></div><div class="stat-card"><div class="stat-top"><span>Unresolved</span><span class="stat-icon amber">◷</span></div><strong id="admin-pending">0</strong><small>Require follow-up</small></div><div class="stat-card"><div class="stat-top"><span>Resolved</span><span class="stat-icon green">✓</span></div><strong id="admin-resolved">0</strong><small>Completed reports</small></div><div class="stat-card"><div class="stat-top"><span>High priority</span><span class="stat-icon red">!</span></div><strong id="admin-high">0</strong><small>Unresolved high severity</small></div></div>
+      <div class="panel table-panel"><div class="table-toolbar"><div><h2>Complaint management</h2><p>Update a complaint status to simulate the municipal workflow.</p></div><button class="text-btn" id="refresh-admin">↻ Refresh</button></div><div class="table-wrap"><table><thead><tr><th>TICKET</th><th>ISSUE</th><th>DEPARTMENT</th><th>SEVERITY</th><th>STATUS</th><th>UPDATE STATUS</th></tr></thead><tbody id="admin-table"><tr><td colspan="6" class="empty-cell">No reports to manage.</td></tr></tbody></table></div></div>
+      <div class="admin-disclaimer">Demo environment: status changes are stored in this application's database. No government department is connected.</div>
+    </section>
+    <footer class="footer"><span>© 2026 CivicSathi AI</span><span>Built for more responsive communities <b>✦</b></span></footer>
+  </main>
+</div>
+<div id="toast" class="toast"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/static/app.js"></script>
+</body></html>
